@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorldHarness: Towards Reconstructing Editable 3D Scenes from Video</title>
+  <meta name="description" content="WorldHarness: A geometry-grounded agent harness for intervention-consistent 3D scene reconstruction from video via closed-loop Observe–Build–Review and counterfactual subtree verification.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23161B33'/%3E%3Cstop offset='1' stop-color='%233D4EC8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M7 10l4.5 12h2.4L16 14.8 18.1 22h2.4L25 10h-2.8l-2.6 8.3L17.3 10h-2.6l-2.3 8.3L9.8 10H7z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261217v17">
+
+  <!-- Local Offline-First Three.js ES Module Import Map -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./assets/vendor/three/three.module.min.js?v=20261119v7"
+    }
+  }
+  </script>
+</head>
+<body>
+
+  <!-- ====================================================================
+       FIXED FROSTED-GLASS NAVIGATION BAR
+       ==================================================================== -->
+  <header class="site-nav" id="site-nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand-mark" aria-label="WorldHarness Home" title="Return to Cover" data-i18n-title="nav.brand_title">
+        <span class="brand-dot"></span>
+        <span><span class="brand-w1">World</span><span class="brand-w2">Harness</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Section Navigation">
+        <a href="#interactive-3d" data-i18n="nav.interactive3d">Interactive 3D</a>
+        <a href="#overview" data-i18n="nav.overview">Overview</a>
+        <a href="#method" data-i18n="nav.method">Method</a>
+        <a href="#comparisons" data-i18n="nav.comparisons">Comparisons</a>
+        <a href="#editing" data-i18n="nav.editing">3D Editing</a>
+        <a href="#hierarchy" data-i18n="nav.hierarchy">Scene Tree</a>
+        <a href="#quantitative" data-i18n="nav.quantitative">Quantitative</a>
+        <a href="#citation" data-i18n="nav.citation">BibTeX</a>
+        <a href="./assets/pdf/WorldHarness_main.pdf?v=20261217v18" target="_blank" rel="noopener" class="nav-cta" data-i18n="nav.paper">Paper PDF</a>
+        <div class="lang-switch" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang-switch="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang-switch="zh" aria-pressed="false">中文</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ====================================================================
+       V2 FULL-BLEED DYNAMIC ARTISTIC HERO STAGE (100vh)
+       ==================================================================== -->
+  <main id="top">
+    <section class="hero-fullbleed" id="hero-cover" aria-label="WorldHarness Title and Overview">
+      <!-- Dynamic Multi-View Camera Frustum & Metric Particle WebGL Backdrop -->
+      <canvas id="hero-backdrop-canvas" class="hero-bg-canvas" aria-hidden="true"></canvas>
+      <!-- Soft Central Radial Feathering Veil for Maximum Typography Contrast -->
+      <div class="hero-radial-veil" aria-hidden="true"></div>
+      <!-- Subtle Atmospheric Depth Shade During Cover-to-Content Page Turn -->
+      <div class="hero-depth-veil" aria-hidden="true"></div>
+
+      <div class="hero-content-wrap">
+        <div class="hero-center-stage">
+          <div class="hero-header">
+            <h1 class="hero-title">
+              <span class="brand-w1">World</span><span class="brand-w2">Harness</span>
+              <span class="hero-title-subline" data-i18n="hero.title_subline">Towards Reconstructing Editable 3D Scenes from Video</span>
+            </h1>
+
+            <p class="hero-subtitle" data-i18n-html="hero.subtitle">
+              Geometry-grounded 3D reconstruction with hierarchical <code>SE(3)</code> structure and counterfactual edit verification.
+            </p>
+
+            <div class="hero-byline">
+              <div class="hero-authors" aria-label="Authors">
+                <span class="author-item">Yaosheng Liu<sup>1</sup></span>
+                <span class="author-item">Zhiyuan Xu<sup>2</sup></span>
+                <span class="author-item">Haomeng Qian<sup>3</sup></span>
+                <span class="author-item">Tong Wei<sup>1</sup></span>
+              </div>
+              <div class="hero-affiliations" data-i18n-html="hero.affiliations" aria-label="Affiliations">
+                <span class="affil-item"><sup>1</sup>Southeast University</span>
+                <span class="affil-sep" aria-hidden="true">·</span>
+                <span class="affil-item"><sup>2</sup>Jacobi.ai</span>
+                <span class="affil-sep" aria-hidden="true">·</span>
+                <span class="affil-item"><sup>3</sup>The Hong Kong University of Science and Technology (Guangzhou)</span>
+              </div>
+              <div class="hero-logos" aria-label="Institution Logos">
+                <span class="hero-logo-item">
+                  <img src="./assets/logos/seu.png?v=20261216v13" alt="Southeast University" class="inst-logo inst-logo-seu">
+                </span>
+                <span class="hero-logo-sep" aria-hidden="true"></span>
+                <span class="hero-logo-item">
+                  <img src="./assets/logos/jacobi.png?v=20261216v13" alt="Jacobi.ai" class="inst-logo inst-logo-jacobi">
+                </span>
+                <span class="hero-logo-sep" aria-hidden="true"></span>
+                <span class="hero-logo-item">
+                  <img src="./assets/logos/hkustgz_en.png?v=20261216v13" data-src-en="./assets/logos/hkustgz_en.png?v=20261216v13" data-src-zh="./assets/logos/hkustgz_zh.png?v=20261216v13" alt="The Hong Kong University of Science and Technology (Guangzhou)" class="inst-logo inst-logo-hkust">
+                </span>
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <a href="./assets/pdf/WorldHarness_main.pdf?v=20261217v18" target="_blank" rel="noopener" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+                <span data-i18n="hero.btn_paper">Paper (PDF)</span>
+              </a>
+              <a href="#interactive-3d" class="btn btn-accent">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                <span data-i18n="hero.btn_3d">Interactive 3D Scene</span>
+              </a>
+              <a href="#comparisons" class="btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+                <span data-i18n="hero.btn_comp">Comparisons</span>
+              </a>
+              <a href="#citation" class="btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+                <span data-i18n="hero.btn_bib">BibTeX</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 4-Column Frosted Glass Headline Telemetry Strip -->
+          <div class="hero-metrics-glass">
+            <div class="hero-metrics-bar">
+              <div class="hm-cell">
+                <span class="hm-label" data-i18n="hero.m1_label">3D Ray Error (ScanNet++)</span>
+                <div class="hm-val"><span class="hm-old">32.85%</span><span class="hm-arrow">→</span><span class="hm-new">5.84%</span></div>
+                <span class="hm-sub" data-i18n="hero.m1_sub">−82.2% vs. Direct Synthesis</span>
+              </div>
+              <div class="hm-cell">
+                <span class="hm-label" data-i18n="hero.m2_label">Surface Distance (P2S)</span>
+                <div class="hm-val"><span class="hm-old">25.30 cm</span><span class="hm-arrow">→</span><span class="hm-new">2.57 cm</span></div>
+                <span class="hm-sub" data-i18n="hero.m2_sub">Unposed · Zero scan ICP</span>
+              </div>
+              <div class="hm-cell">
+                <span class="hm-label" data-i18n="hero.m3_label">Edit Success (LV-ESR)</span>
+                <div class="hm-val"><span class="hm-old">4.0%</span><span class="hm-arrow">→</span><span class="hm-new">65.3%</span></div>
+                <span class="hm-sub" data-i18n="hero.m3_sub">0.0% on Dense TSDF</span>
+              </div>
+              <div class="hm-cell">
+                <span class="hm-label" data-i18n="hero.m4_label">Articulated Hierarchy</span>
+                <div class="hm-val"><span class="hm-new">49.4</span> <span style="font-size:0.92rem;font-weight:700;color:#23294A;" data-i18n="hero.m4_unit">parts / scene</span></div>
+                <span class="hm-sub" data-i18n="hero.m4_sub">0.0% mask bleed · Depth 3.17</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <a href="#interactive-3d" class="hero-scroll-cue" id="hero-scroll-btn" title="Click or scroll down to explore the interactive 3D stage" data-i18n-title="hero.scroll_cue_title">
+          <span class="hsc-label" data-i18n="hero.scroll_cue">Explore Interactive 3D Scenes</span>
+          <span class="hsc-orb" aria-hidden="true">
+            <span class="hsc-pulse"></span>
+            <svg class="hsc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="17"/>
+              <polyline points="6.5 12.5 12 18 17.5 12.5"/>
+            </svg>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CONTENT PAGE SHEET (Glides cleanly over the Full-Bleed Cover)
+         ==================================================================== -->
+    <div class="page-content-sheet" id="page-content-sheet">
+    <!-- ====================================================================
+         V2 INTERACTIVE REAL 3D WORLDHARNESS-MULTI (M2) RECONSTRUCTION STAGE
+         ==================================================================== -->
+    <section class="section stage-section" id="interactive-3d">
+      <div class="container">
+        <div class="sec-header" style="margin-bottom:24px;">
+          <div class="sec-kicker" data-i18n="stage.kicker">Interactive 3D Stage · WorldHarness-Multi (M₂)</div>
+          <h2 class="sec-title" data-i18n="stage.title">Inspect Editable 3D Reconstructions &amp; Interventions</h2>
+          <p class="sec-desc" data-i18n-html="stage.desc">
+            Live Three.js renders of our <strong>WorldHarness-Multi (M₂)</strong> ScanNet++ reconstructions. Switch scenes, test <code>do(hide)</code> and <code>do(move)</code>, or explode the <code>L0–L3</code> hierarchy.
+          </p>
+        </div>
+
+        <div class="crown-card">
+          <!-- Row 1: Real Scene Switcher + Render Style Switcher -->
+          <div class="stage-scene-bar">
+            <div class="scene-switch-group" role="tablist" aria-label="Reconstructed 3D Scenes">
+              <span class="bar-micro-label" data-i18n="stage.bar_label">Scene</span>
+              <button type="button" class="real-scene-btn active" data-real-scene="green_living">
+                <span data-i18n="stage.sc_green">Green Living</span>
+                <span class="rs-meta" data-i18n="stage.sc_green_meta">256</span>
+              </button>
+              <button type="button" class="real-scene-btn" data-real-scene="warm_bedroom">
+                <span data-i18n="stage.sc_warm">Warm Bedroom</span>
+                <span class="rs-meta" data-i18n="stage.sc_warm_meta">253</span>
+              </button>
+              <button type="button" class="real-scene-btn" data-real-scene="orange_office">
+                <span data-i18n="stage.sc_orange">Orange Office</span>
+                <span class="rs-meta" data-i18n="stage.sc_orange_meta">187</span>
+              </button>
+            </div>
+
+            <div class="render-style-group" role="tablist" aria-label="3D Render Modes">
+              <button type="button" class="style-pill active" data-render-style="pbr" data-i18n="stage.style_pbr">PBR Mesh</button>
+              <button type="button" class="style-pill" data-render-style="hybrid" data-i18n="stage.style_hybrid">Hybrid Field</button>
+              <button type="button" class="style-pill" data-render-style="pointcloud" data-i18n="stage.style_pc">Point Cloud</button>
+            </div>
+          </div>
+
+          <!-- Row 2: Live Scene Telemetry + Counterfactual Intervention Modes -->
+          <div class="stage-topbar">
+            <div class="stage-title-group">
+              <span class="live-dot"></span>
+              <h3 id="stage-scene-heading">Green Living · ScanNet++ M₂</h3>
+              <span class="stage-count" id="stage-particle-count">256 Nodes · 52k Pts</span>
+            </div>
+
+            <div class="mode-pills" role="tablist" aria-label="Counterfactual 3D Scene Modes">
+              <button type="button" class="mode-pill active" data-stage-mode="assembled">
+                <span data-i18n="stage.mode_assembled">Assembled</span>
+              </button>
+              <button type="button" class="mode-pill" data-stage-mode="hide">
+                <code>do(hide)</code>
+                <span data-i18n="stage.mode_hide">Hide</span>
+              </button>
+              <button type="button" class="mode-pill" data-stage-mode="move">
+                <code>do(move)</code>
+                <span data-i18n="stage.mode_move">Move</span>
+              </button>
+              <button type="button" class="mode-pill" data-stage-mode="explode">
+                <span data-i18n="stage.mode_explode">Explode</span>
+                <code>L0–L3</code>
+              </button>
+            </div>
+          </div>
+
+          <!-- Real Three.js Studio PBR + Surface-Sampled Neural Point Viewport -->
+          <div class="stage-viewport">
+            <canvas id="real-scene-canvas" aria-label="Interactive Real WorldHarness 3D Scene Viewer"></canvas>
+
+            <!-- Loading State Overlay -->
+            <div class="stage-loader" id="stage-loader">
+              <div class="stage-spinner"></div>
+              <div class="stage-loader-text" id="stage-loader-text">Loading 3D scene…</div>
+            </div>
+
+            <!-- Dynamic 3D-Projected Tier Callout Pills in Explode Mode -->
+            <div class="stage-tier-overlay" id="stage-tier-overlay"></div>
+
+            <!-- Top-Right Hierarchy Legend & Utility Buttons -->
+            <div class="stage-legend">
+              <div class="legend-pills">
+                <span class="leg-item"><span class="leg-swatch" style="background:#6976AE;"></span><span data-i18n="stage.leg_l0">L0 Shell</span></span>
+                <span class="leg-item"><span class="leg-swatch" style="background:#23294A;"></span><span data-i18n="stage.leg_l1">L1 Carcasses</span></span>
+                <span class="leg-item"><span class="leg-swatch" style="background:#3D4EC8;"></span><span data-i18n="stage.leg_l2">L2–L3 Parts</span></span>
+              </div>
+              <div class="stage-mini-btns">
+                <button type="button" class="mini-btn active" id="stage-cutaway-btn" title="Toggle architectural cutaway ceiling & near wall" data-i18n-title="stage.btn_cutaway_title">Cutaway</button>
+                <button type="button" class="mini-btn" id="stage-orbit-btn">Auto-Orbit</button>
+                <button type="button" class="mini-btn" id="stage-autotour-btn">Auto-Cycle</button>
+                <button type="button" class="mini-btn" id="stage-reset-btn" data-i18n="stage.btn_reset">Reset</button>
+              </div>
+            </div>
+
+            <!-- Bottom-Left Live Subtree Raycast Telemetry Inspector -->
+            <div class="stage-hud-card" aria-live="polite">
+              <div class="hud-kicker">
+                <span id="hud-level">WorldHarness-Multi M₂ · 256 Nodes</span>
+              </div>
+              <div class="hud-path" id="hud-path">green_living / SE(3) Scene Tree</div>
+              <div class="hud-joint" id="hud-joint">L0 Shell · L1 Hollow Cabinets · L2–L3 Hinges &amp; Drawers</div>
+              <div class="hud-note" id="hud-note"></div>
+            </div>
+
+            <div class="stage-hint" data-i18n="stage.hint">Drag to Orbit · Scroll to Zoom · Hover to Probe</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 1: OVERVIEW — OBSERVATIONAL FIDELITY VS. INTERVENTION CONSISTENCY
+         ==================================================================== -->
+    <section class="section" id="overview">
+      <div class="container">
+        <div class="sec-header">
+          <div class="sec-kicker" data-i18n="ov.kicker">Motivation &amp; Problem Formulation</div>
+          <h2 class="sec-title" data-i18n="ov.title">From Observational Fidelity to Intervention Consistency</h2>
+          <p class="sec-desc" data-i18n="ov.desc">
+            Downstream applications in embodied simulation, robotics, and interactive interior design demand more than static novel-view synthesis: moving a sofa must reveal a continuous floor without holes, removing a cabinet must expose an intact wall behind it, and pulling a drawer must uncover a hollow interior rather than a solid welded block.
+          </p>
+        </div>
+
+        <!-- High-Resolution Figure 1 Teaser Card -->
+        <div class="figure-frame">
+          <div class="figure-img-wrap" data-zoomable>
+            <img src="./assets/figures/teaser.png" alt="Figure 1: WorldHarness reconstructs intervention-consistent 3D scenes from unposed video">
+            <span class="zoom-badge" data-i18n="ov.fig1_zoom">Click to Expand High-DPI Figure 1</span>
+          </div>
+          <div class="figure-caption" data-i18n-html="ov.fig1_cap">
+            <strong>Figure 1. Intervention-consistent 3D scene reconstruction from unposed video.</strong>
+            <em>Left:</em> Dense TSDF fusion welds foreground furniture onto room surfaces with zero movable parts, while unconstrained direct agent synthesis drifts in global camera pose and produces solid, un-actuatable blocks.
+            <em>Center:</em> <strong>WorldHarness</strong> grounds tree-consistent 3D object proxies and synthesizes a three-level kinematic hierarchy (<code>L0</code> closed room shell, <code>L1</code> hollow shelved carcasses, <code>L2–L3</code> articulated doors, drawers, and bedding) audited via counterfactual interventions.
+            <em>Right:</em> Resulting scenes support object removal, 6-DoF rearrangement, hinged door rotation, and prismatic drawer actuation with intact disoccluded geometry.
+          </div>
+        </div>
+
+        <!-- 3-Column Paradigm Breakdown -->
+        <div class="paradigm-grid">
+          <div class="paradigm-card">
+            <div class="pc-top">
+              <h3 class="pc-title" data-i18n="ov.p1_title">Dense TSDF &amp; Radiance Fields</h3>
+              <span class="pc-tag bad" data-i18n="ov.p1_tag">0.0% LV-ESR · 0 Parts</span>
+            </div>
+            <img class="pc-thumb" src="./assets/method/paradigm_tsdf.png" alt="Dense TSDF welded mesh">
+            <ul class="pc-points">
+              <li data-i18n-html="ov.p1_li1"><strong>Monolithic surface entanglement:</strong> merges furniture, walls, and floors into one non-separable mesh (9.4M raw / 0.3M filtered triangles).</li>
+              <li data-i18n-html="ov.p1_li2"><strong>View-baked appearance &amp; holes:</strong> leaves 15–20% of withheld ScanNet++ rays uncovered and tears open void holes upon object removal.</li>
+              <li data-i18n-html="ov.p1_li3"><strong>Zero kinematic structure:</strong> lacks object roots, internal shelves, or local hinge/slider pivots.</li>
+            </ul>
+          </div>
+
+          <div class="paradigm-card">
+            <div class="pc-top">
+              <h3 class="pc-title" data-i18n="ov.p2_title">Unconstrained Direct Agent</h3>
+              <span class="pc-tag bad" data-i18n="ov.p2_tag">68.1 cm Drift · 4.0% LV-ESR</span>
+            </div>
+            <img class="pc-thumb" src="./assets/method/paradigm_direct.png" alt="Direct synthesis pose drift and solid blocks">
+            <ul class="pc-points">
+              <li data-i18n-html="ov.p2_li1"><strong>Metric &amp; gauge drift:</strong> suffers 68.11 cm (Astra) and 78.71 cm (Sol) camera-center Sim(3) RMSE on unposed video sequences.</li>
+              <li data-i18n-html="ov.p2_li2"><strong>Projective ray-slide degeneracy:</strong> trades depth against object scale along 2D viewing rays during image-only self-critique.</li>
+              <li data-i18n-html="ov.p2_li3"><strong>Counterfactual blind spots:</strong> instantiates cabinets and nightstands as solid sealed blocks that look plausible in static views.</li>
+            </ul>
+          </div>
+
+          <div class="paradigm-card ours">
+            <div class="pc-top">
+              <h3 class="pc-title" data-i18n="ov.p3_title">WorldHarness (Ours)</h3>
+              <span class="pc-tag good" data-i18n="ov.p3_tag">5.34 cm Pose · 65.3% LV-ESR</span>
+            </div>
+            <img class="pc-thumb" src="./assets/method/tier2_assembled_parts.png" alt="WorldHarness hierarchical 3D reconstruction">
+            <ul class="pc-points">
+              <li data-i18n-html="ov.p3_li1"><strong>Metric multi-view grounding:</strong> anchors camera poses at 5.34 cm RMSE and fuses bleed-free 3D node proxies via asymmetric ray voting.</li>
+              <li data-i18n-html="ov.p3_li2"><strong>Explicit SE(3) scene hierarchy:</strong> separates closed <code>L0</code> room shells, hollow <code>L1</code> carcasses, and <code>L2–L3</code> doors, drawers, and pulls.</li>
+              <li data-i18n-html="ov.p3_li3"><strong>Counterfactual subtree auditing:</strong> actively tests <code>do(hide)</code> disocclusion and <code>do(move)</code> kinematics during reconstruction.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 2: METHOD — CLOSED-LOOP OBSERVE -> BUILD <-> REVIEW
+         ==================================================================== -->
+    <section class="section section-alt" id="method">
+      <div class="container">
+        <div class="sec-header">
+          <div class="sec-kicker" data-i18n="m.kicker">Architecture &amp; Agent Orchestration</div>
+          <h2 class="sec-title" data-i18n="m.title">Closed-Loop Observe → Build ⇄ Review Harness</h2>
+          <p class="sec-desc" data-i18n-html="m.desc">
+            WorldHarness decouples geometric grounding and counterfactual verification tools from agent coordination, enabling a controlled study between stateful self-review (<strong>WorldHarness-Single</strong>) and role-separated memoryless auditing on frozen 3D states (<strong>WorldHarness-Multi</strong>).
+          </p>
+        </div>
+
+        <!-- Full Figure 2 Framework Overview -->
+        <div class="figure-frame">
+          <div class="figure-img-wrap" data-zoomable>
+            <img src="./assets/figures/framework.png" alt="Figure 2: Overview of WorldHarness Observe-Build-Review pipeline and agent orchestration">
+            <span class="zoom-badge" data-i18n="m.fig2_zoom">Click to Expand High-DPI Figure 2</span>
+          </div>
+          <div class="figure-caption" data-i18n-html="m.fig2_cap">
+            <strong>Figure 2. Overview of WorldHarness and its orchestration strategies.</strong>
+            <strong>01 Observe</strong> calibrates metric cameras and depth maps and extracts bleed-free 3D object proxies <code>(T₀, A₀)</code>.
+            <strong>02 Build</strong> expands each root proxy 1-to-<em>k</em> into continuous room envelopes, hollow carcasses, and local <code>SE(3)</code> articulated parts with intrinsic BSDF materials.
+            <strong>03 Review</strong> audits frozen checkpoints <code>Sₜ</code> via 50/50 overlays, signed depth residuals, and counterfactual <code>do(hide)</code> / <code>do(move)</code> interventions, issuing targeted node repair tickets <code>Qₜ</code>.
+          </div>
+        </div>
+
+        <!-- Interactive 4-Tab Method Deep Dive -->
+        <div class="method-tabs-nav" role="tablist">
+          <button type="button" class="m-tab-btn active" data-method-tab="observe">
+            <span class="mt-num" data-i18n="m.tab1_num">STAGE 01</span>
+            <span class="mt-title" data-i18n="m.tab1_title">Observe &amp; 3D Proxies</span>
+            <span class="mt-sub" data-i18n="m.tab1_sub">Descendant-first subtraction &amp; ray voting</span>
+          </button>
+          <button type="button" class="m-tab-btn" data-method-tab="build">
+            <span class="mt-num" data-i18n="m.tab2_num">STAGE 02</span>
+            <span class="mt-title" data-i18n="m.tab2_title">Hierarchical SE(3) Build</span>
+            <span class="mt-sub" data-i18n="m.tab2_sub">L0 shells, L1 carcasses &amp; L2–L3 parts</span>
+          </button>
+          <button type="button" class="m-tab-btn" data-method-tab="review">
+            <span class="mt-num" data-i18n="m.tab3_num">STAGE 03</span>
+            <span class="mt-title" data-i18n="m.tab3_title">Counterfactual Review</span>
+            <span class="mt-sub" data-i18n="m.tab3_sub">do(hide) &amp; do(move) subtree probes</span>
+          </button>
+          <button type="button" class="m-tab-btn" data-method-tab="orchestration">
+            <span class="mt-num" data-i18n="m.tab4_num">ORCHESTRATION</span>
+            <span class="mt-title" data-i18n="m.tab4_title">Single vs. Multi Audit</span>
+            <span class="mt-sub" data-i18n="m.tab4_sub">Eliminating 2D ray-slide self-critique drift</span>
+          </button>
+        </div>
+
+        <!-- TAB PANEL 1: OBSERVE -->
+        <div class="m-tab-panel active" data-method-panel="observe">
+          <div class="method-split">
+            <div class="method-prose">
+              <h3 data-i18n="m.t1_h3">Metric Gauge Anchoring &amp; Tree-Consistent 3D Proxy Construction</h3>
+              <p data-i18n-html="m.t1_p1">
+                Given unposed RGB keyframes <code>{Iᵢ}</code>, <strong>Observe</strong> predicts shared metric camera intrinsics <code>{Kᵢ}</code>, SVD-orthonormalized poses <code>Tᵢ ∈ SE(3)</code>, and dense metric depth maps <code>{dᵢ}</code> via Depth Anything V3 (or COLMAP). Directly back-projecting 2D segmentation masks into 3D causes severe child-to-parent contamination (e.g., pillows bleeding into beds) and silhouette depth skirts.
+              </p>
+              <div class="eq-box" data-i18n-html="m.t1_eq">
+                M′ⱼ,ᵢ = M̃ⱼ,ᵢ \ ⋃_{c ∈ desc(j)} M̃_{c,i} &nbsp;&nbsp;(Descendant-First Subtraction)<br>
+                Mⱼ,ᵢ &nbsp;= M′ⱼ,ᵢ \ ⋃_{k ≠ j} M′_{k,i} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(Disjoint Cross-Node Ownership)
+              </div>
+              <p data-i18n-html="m.t1_p2">
+                To suppress boundary outliers without eroding parent support surfaces occluded by foreground children, each owned 3D point <code>X</code> accumulates <strong>asymmetric three-state multi-view ray votes</strong> across views <code>ℓ</code>:
+              </p>
+              <div class="vote-pills">
+                <span class="v-pill keep" data-i18n="m.t1_v1">+1 Keep: |zℓ − dℓ| ≤ τ &amp; uℓ ∈ Mⱼ,ℓ</span>
+                <span class="v-pill occ" data-i18n="m.t1_v2">0 Abstain: dℓ &lt; zℓ − τ (Foreground Occluder)</span>
+                <span class="v-pill carve" data-i18n="m.t1_v3">−1 Carve: dℓ &gt; zℓ + τ (Free-Space Violation)</span>
+              </div>
+
+              <div class="proxy-strip">
+                <div class="proxy-card"><img src="./assets/method/proxy_a0_bed.png" alt="Bed 3D proxy"><span data-i18n="m.t1_px1">A₀: bed</span></div>
+                <div class="proxy-card"><img src="./assets/method/proxy_a0_pillow.png" alt="Pillow 3D proxy"><span data-i18n="m.t1_px2">A₀: pillow</span></div>
+                <div class="proxy-card"><img src="./assets/method/proxy_a0_nightstand.png" alt="Cabinet 3D proxy"><span data-i18n="m.t1_px3">A₀: cabinet</span></div>
+                <div class="proxy-card"><img src="./assets/method/proxy_a0_sofa.png" alt="Sofa 3D proxy"><span data-i18n="m.t1_px4">A₀: sofa</span></div>
+              </div>
+            </div>
+
+            <!-- Interactive Figure 3 Proxy Ablation Widget -->
+            <div class="obs-abl-card">
+              <div class="cab-label" data-i18n="m.t1_abl_lbl">Interactive Figure 3 Ablation (49 Foreground Objects) — Click to Switch</div>
+              <div class="pill-strip" id="obs-abl-pills"></div>
+              <div class="obs-abl-img-wrap">
+                <img id="obs-abl-img" src="./assets/method/obs_abl_full.png" alt="Observe proxy ablation">
+                <div class="obs-abl-badge" id="obs-abl-badge">0.0% Mask Bleed · 97.3% Object Yield</div>
+              </div>
+              <p id="obs-abl-desc" style="font-size:0.83rem;color:var(--ink-700);line-height:1.5;"></p>
+              <div class="obs-metrics-bars">
+                <div class="omb-item">
+                  <div class="omb-top"><span data-i18n="m.t1_bar1">Skirt Outliers ↓</span><strong id="omb-skirt-val">15.2%</strong></div>
+                  <div class="omb-track"><div class="omb-fill" id="omb-skirt-bar" style="width:50%;"></div></div>
+                </div>
+                <div class="omb-item">
+                  <div class="omb-top"><span data-i18n="m.t1_bar2">Mask Bleed ↓</span><strong id="omb-bleed-val">0.0%</strong></div>
+                  <div class="omb-track"><div class="omb-fill" id="omb-bleed-bar" style="width:3%;"></div></div>
+                </div>
+                <div class="omb-item">
+                  <div class="omb-top"><span data-i18n="m.t1_bar3">Object Yield ↑</span><strong id="omb-yield-val">97.3%</strong></div>
+                  <div class="omb-track"><div class="omb-fill" id="omb-yield-bar" style="width:97.3%;"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 2: BUILD -->
+        <div class="m-tab-panel" data-method-panel="build">
+          <div class="method-split">
+            <div class="method-prose">
+              <h3 data-i18n-html="m.t2_h3">1-to-<em>k</em> Hierarchical SE(3) Synthesis &amp; Intrinsic Reflectance</h3>
+              <p data-i18n-html="m.t2_p1">
+                Starting from initial topology and proxies <code>(T₀, A₀)</code>, <strong>Build</strong> realizes an acyclic typed scene tree <code>S = Realize(P, T, A)</code> where world poses compose hierarchically so local edits propagate cleanly to descendants while leaving non-descendant nodes strictly invariant:
+              </p>
+              <div class="eq-box" data-i18n-html="m.t2_eq">
+                Mⱼ^world = M_{p(j)}^world · Mⱼ , &nbsp;&nbsp; M_∅^world = I₄<br>
+                Δdᵢ(u; Sₜ) = dᵢ^render(u; Sₜ) − dᵢ^DA3(u) &nbsp;&nbsp;(Signed Metric Depth Residual)
+              </div>
+              <p data-i18n-html="m.t2_p2">
+                Rather than generating monolithic meshes, Build decomposes rooms into functional strata:
+                <strong><code>L0</code> Architectural Shells</strong> complete continuous walls and floors behind furniture;
+                <strong><code>L1</code> Object Carcasses</strong> model cabinets and nightstands as genuinely hollow, shelved containers; and
+                <strong><code>L2–L3</code> Kinematic Parts</strong> attach hinged doors, prismatic drawers, cushions, and hardware pulls via local <code>SE(3)</code> pivots.
+                All surfaces use intrinsic Principled BSDF materials without projective photo baking, preventing ghosted shadows after furniture motion.
+              </p>
+            </div>
+
+            <div>
+              <div class="build-visual-grid">
+                <div class="vis-box">
+                  <img src="./assets/method/build_t0_cabinet.png" alt="Planned root proxy T0">
+                  <div class="vb-cap" data-i18n="m.t2_cap1">Planned Root Proxy T₀</div>
+                </div>
+                <div class="vis-box">
+                  <img src="./assets/method/build_tt_exploded_cabinet.png" alt="Realized L1-L3 cabinet hierarchy">
+                  <div class="vb-cap" data-i18n="m.t2_cap2">Realized 1-to-k Part Tree Tₜ (L1 Carcass + L2 Doors/Drawers + L3 Pulls)</div>
+                </div>
+              </div>
+              <div class="trio-Row">
+                <div class="vis-box">
+                  <img src="./assets/method/build_bsdf_spheres.png" alt="Intrinsic Principled BSDF">
+                  <div class="vb-cap" data-i18n="m.t2_cap3">Intrinsic BSDF</div>
+                </div>
+                <div class="vis-box">
+                  <img src="./assets/method/build_depth_residual.png" alt="Signed Depth Residual">
+                  <div class="vb-cap" data-i18n="m.t2_cap4">Depth Residual Δdᵢ</div>
+                </div>
+                <div class="vis-box">
+                  <img src="./assets/method/build_triangulation.png" alt="Closed-form 3D Ray Triangulation">
+                  <div class="vb-cap" data-i18n="m.t2_cap5">3D Ray Triangulation</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 3: REVIEW -->
+        <div class="m-tab-panel" data-method-panel="review">
+          <div class="method-split">
+            <div class="method-prose">
+              <h3 data-i18n="m.t3_h3">Active Counterfactual Subtree Verification</h3>
+              <p data-i18n-html="m.t3_p1">
+                Static image agreement cannot reveal whether back walls behind cabinets exist, whether drawers are hollow, or whether door hinges collide. <strong>Review</strong> freezes scene checkpoint <code>Sₜ</code> and executes two active counterfactual operators on target subtrees <code>T(k) = {k} ∪ desc(k)</code>:
+              </p>
+              <div class="eq-box" data-i18n-html="m.t3_eq1">
+                E_hide(k) &nbsp;&nbsp;= do( hide( T(k) ) ) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ Disocclusion &amp; Hollow Interior Audit<br>
+                E_move(k,δ) = do( move( T(k), δ ) ) &nbsp;&nbsp;→ Pivot, Co-Motion &amp; Collision Gate
+              </div>
+              <p data-i18n-html="m.t3_p2">
+                Discrepancies in 50/50 RGB overlays, signed depth residuals, gravitational floor support, volumetric OBB interpenetration, or kinematic actuation are localized to offending nodes and compiled into structured repair tickets <code>Qₜ</code>:
+              </p>
+              <div class="eq-box" data-i18n-html="m.t3_eq2">
+                Sₜ &nbsp;──Review──▶&nbsp; Qₜ (Localized Subtree Tickets) &nbsp;──Build──▶&nbsp; S_{t+1}
+              </div>
+            </div>
+
+            <div>
+              <div class="trio-Row" style="margin-bottom:12px;">
+                <div class="vis-box">
+                  <img src="./assets/method/review_probe_overlay.png" alt="50/50 Overlay Audit">
+                  <div class="vb-cap" data-i18n="m.t3_cap1">50/50 RGB Overlay</div>
+                </div>
+                <div class="vis-box">
+                  <img src="./assets/method/review_depth_residual.png" alt="Signed Depth Residual Audit">
+                  <div class="vb-cap" data-i18n="m.t3_cap2">Signed Depth Check</div>
+                </div>
+                <div class="vis-box">
+                  <img src="./assets/method/review_probe_dohide.png" alt="do(hide) Subtree Disocclusion Probe">
+                  <div class="vb-cap" data-i18n="m.t3_cap3">do(hide) Disocclusion</div>
+                </div>
+              </div>
+              <div class="trio-Row">
+                <div class="vis-box">
+                  <img src="./assets/method/teaser_edit_doors.png" alt="do(move) Hinged Doors Probe">
+                  <div class="vb-cap" data-i18n="m.t3_cap4">do(move) Revolute Doors</div>
+                </div>
+                <div class="vis-box">
+                  <img src="./assets/method/teaser_edit_drawer.png" alt="do(move) Prismatic Drawer Probe">
+                  <div class="vb-cap" data-i18n="m.t3_cap5">do(move) Sliding Drawer</div>
+                </div>
+                <div class="vis-box">
+                  <img src="./assets/method/teaser_edit_remove.png" alt="Object Removal Wall/Floor Verification">
+                  <div class="vb-cap" data-i18n="m.t3_cap6">Verified Background Shell</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 4: SINGLE VS MULTI ORCHESTRATION -->
+        <div class="m-tab-panel" data-method-panel="orchestration">
+          <div class="controls-toolbar" style="margin-bottom:14px;">
+            <div>
+              <h3 style="font-family:var(--font-serif);font-size:1.25rem;color:var(--ink-900);" data-i18n="m.t4_h3">Why Independent Memoryless Review Outperforms Stateful Self-Critique</h3>
+              <p style="font-size:0.87rem;color:var(--ink-500);" data-i18n-html="m.t4_p">Real checkpoint audit traces from Figure S4 comparing <code>WH-Single</code> (shared generation history) against <code>WH-Multi</code> (frozen-state independent reviewer).</p>
+            </div>
+            <div class="segmented-toggle">
+              <button type="button" class="seg-btn active" data-trace-scene="art" data-i18n="m.t4_btn_art">Art Studio (ScanNet++)</button>
+              <button type="button" class="seg-btn" data-trace-scene="study" data-i18n="m.t4_btn_study">Study Carrels (DL3DV)</button>
+            </div>
+          </div>
+
+          <!-- Art Studio 6-Panel Trace -->
+          <div class="trace-grid-6" data-trace-box="art">
+            <div class="trace-card">
+              <img src="./assets/method/trace_art_single_M0.png" alt="WH-Single M0">
+              <div class="tc-lbl"><span>WH-Single M₀</span><span data-i18n="m.tr_art1_b">Coarse ceiling soffit</span></div>
+            </div>
+            <div class="trace-card drift">
+              <img src="./assets/method/trace_art_single_M2.png" alt="WH-Single M2 Hallucination">
+              <div class="tc-lbl"><span style="color:var(--burgundy-700);" data-i18n="m.tr_art2_a">WH-Single M₂ (Drift)</span><span style="color:var(--burgundy-700);" data-i18n="m.tr_art2_b">False light grille added</span></div>
+            </div>
+            <div class="trace-card">
+              <img src="./assets/method/trace_art_multi_M0.png" alt="WH-Multi M0">
+              <div class="tc-lbl"><span>WH-Multi M₀</span><span data-i18n="m.tr_art3_b">Initial synthesis</span></div>
+            </div>
+            <div class="trace-card">
+              <img src="./assets/method/trace_art_R1_overlay.png" alt="Audit R1 50/50 Overlay">
+              <div class="tc-lbl"><span data-i18n="m.tr_art4_a">Audit R₁ Overlay</span><span data-i18n="m.tr_art4_b">Isolates soffit offset</span></div>
+            </div>
+            <div class="trace-card">
+              <img src="./assets/method/trace_art_R1_depth.png" alt="Audit R1 Signed Depth Residual">
+              <div class="tc-lbl"><span data-i18n="m.tr_art5_a">Audit R₁ Depth Δd</span><span data-i18n="m.tr_art5_b">Flags shelf &amp; beam depth</span></div>
+            </div>
+            <div class="trace-card ours">
+              <img src="./assets/method/trace_art_multi_M2.png" alt="WH-Multi M2 Repaired">
+              <div class="tc-lbl"><span style="color:var(--iris-700);" data-i18n="m.tr_art6_a">WH-Multi M₂ (Ours)</span><span style="color:var(--iris-700);" data-i18n="m.tr_art6_b">2.69 cm P2S · 4.11% RayErr</span></div>
+            </div>
+          </div>
+
+          <!-- Study Carrels 4-Panel Trace -->
+          <div class="trace-grid-6" data-trace-box="study" style="display:none;grid-template-columns:repeat(4,1fr);">
+            <div class="trace-card">
+              <img src="./assets/method/trace_study_single_M0.png" alt="Study WH-Single M0">
+              <div class="tc-lbl"><span>WH-Single M₀</span><span data-i18n="m.tr_st1_b">Clean corridor wall</span></div>
+            </div>
+            <div class="trace-card drift">
+              <img src="./assets/method/trace_study_single_M2.png" alt="Study WH-Single M2 False Door">
+              <div class="tc-lbl"><span style="color:var(--burgundy-700);" data-i18n="m.tr_st2_a">WH-Single M₂ (Drift)</span><span style="color:var(--burgundy-700);" data-i18n="m.tr_st2_b">False gray door hallucinated</span></div>
+            </div>
+            <div class="trace-card">
+              <img src="./assets/method/trace_study_multi_M0.png" alt="Study WH-Multi M0">
+              <div class="tc-lbl"><span>WH-Multi M₀</span><span data-i18n="m.tr_st3_b">Initial carrel booths</span></div>
+            </div>
+            <div class="trace-card ours">
+              <img src="./assets/method/trace_study_multi_M2.png" alt="Study WH-Multi M2 Clean">
+              <div class="tc-lbl"><span style="color:var(--iris-700);" data-i18n="m.tr_st4_a">WH-Multi M₂ (Ours)</span><span style="color:var(--iris-700);" data-i18n="m.tr_st4_b">3.87% RayErr · Clean wall</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 3: INTERACTIVE MULTI-SCENE QUALITATIVE & VIDEO GALLERY
+         ==================================================================== -->
+    <section class="section" id="comparisons">
+      <div class="container">
+        <div class="sec-header">
+          <div class="sec-kicker" data-i18n="q.kicker">Held-Out Test-View Benchmark</div>
+          <h2 class="sec-title" data-i18n="q.title">Interactive Multi-Scene Reconstruction Gallery</h2>
+          <p class="sec-desc" data-i18n-html="q.desc">
+            Explore all <strong>six unposed laser-scanned ScanNet++ rooms</strong> (evaluated under a single 48-camera proper <code>Sim(3)</code> fit without scan ICP) and <strong>five wide-baseline DL3DV scenes</strong> across model backbones. Drag the split curtain or click any method in the filmstrip below to compare against <strong>WorldHarness-Multi</strong>.
+          </p>
+        </div>
+
+        <!-- 11-Scene Pill Selector -->
+        <div class="controls-toolbar">
+          <div class="scene-selector-group" id="qual-scene-pills" role="tablist" aria-label="Select Benchmark Scene"></div>
+          <div class="segmented-toggle" aria-label="Select Model Backbone">
+            <button type="button" class="seg-btn active" data-qual-backbone="astra">GPT-6-Astra</button>
+            <button type="button" class="seg-btn" data-qual-backbone="sol">GPT-6.1-Sol</button>
+          </div>
+        </div>
+
+        <div class="qual-workspace">
+          <div class="qual-meta-bar">
+            <div class="qm-left">
+              <h3 id="qual-scene-title">Green Living</h3>
+              <p id="qual-scene-proto">ScanNet++ · Unposed · 48 RGB Keyframes</p>
+            </div>
+            <div class="segmented-toggle" aria-label="Select Baseline on Slider Left">
+              <button type="button" class="seg-btn" data-qual-left="ref" data-i18n="q.btn_gt">Held-Out GT</button>
+              <button type="button" class="seg-btn" data-qual-left="dense_tsdf" data-i18n="q.btn_tsdf">Dense TSDF</button>
+              <button type="button" class="seg-btn active" data-qual-left="single_basic" data-i18n="q.btn_direct">Direct Synthesis</button>
+              <button type="button" class="seg-btn" data-qual-left="single_tools" data-i18n="q.btn_single">WH-Single</button>
+            </div>
+          </div>
+
+          <div class="qual-main-grid">
+            <!-- Interactive Split-Curtain Slider -->
+            <div class="ba-slider" id="qual-ba-slider">
+              <img id="qual-img-right" src="./assets/qualitative/snpp_astra_green_living_harness_tools.jpg" alt="WorldHarness-Multi Reconstruction">
+              <div class="ba-left-clip">
+                <img id="qual-img-left" src="./assets/qualitative/snpp_astra_green_living_single_basic.jpg" alt="Baseline Comparison">
+              </div>
+              <span class="ba-badge left" id="qual-badge-left">Direct Synthesis</span>
+              <span class="ba-badge right" id="qual-badge-right">WH-Multi (GPT-6-Astra)</span>
+              <div class="ba-divider"></div>
+              <div class="ba-handle" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:-6px;"><polyline points="9 18 15 12 9 6"/></svg>
+              </div>
+            </div>
+
+            <!-- Live Per-Scene Metric Readout -->
+            <div class="qual-side-panel">
+              <div class="compare-against-box">
+                <div class="cab-label" data-i18n="q.cab_label">Withheld 3D Geometry &amp; Verified Editability</div>
+                <div class="metric-compare-cards">
+                  <div class="mc-card">
+                    <div class="mc-head" id="mc-left-title">Direct Synthesis</div>
+                    <div id="mc-left-rows"></div>
+                  </div>
+                  <div class="mc-card ours">
+                    <div class="mc-head" id="mc-right-title">WorldHarness-Multi</div>
+                    <div id="mc-right-rows"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="scene-insight-note" id="qual-scene-insight"></div>
+              <p style="font-size:0.78rem;color:var(--ink-400);" data-i18n="q.tip">
+                Tip: Click any thumbnail in the 5-method strip below to load it onto the left side of the interactive comparison curtain.
+              </p>
+            </div>
+          </div>
+
+          <!-- Synchronized 5-Method Filmstrip -->
+          <div class="five-col-strip" id="qual-five-strip"></div>
+        </div>
+
+        <!-- Synchronized Multi-View Trajectory MP4 Video Showcase -->
+        <div class="video-showcase-box">
+          <div class="controls-toolbar" style="margin-bottom:4px;">
+            <div>
+              <h3 style="font-family:var(--font-serif);font-size:1.22rem;color:var(--ink-900);" data-i18n="q.vid_h3">Continuous Camera Trajectory Video Verification (DL3DV 720p)</h3>
+              <p style="font-size:0.85rem;color:var(--ink-500);" data-i18n="q.vid_p">Side-by-side synchronized playback comparing raw wide-baseline video capture against continuous path-traced trajectories through the reconstructed editable 3D scene.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <div class="segmented-toggle">
+                <button type="button" class="seg-btn active" data-vid-scene="study_carrels" data-i18n="q.vid_sc1">Study Carrels</button>
+                <button type="button" class="seg-btn" data-vid-scene="exhibition_gallery" data-i18n="q.vid_sc2">Exhibition Gallery</button>
+              </div>
+              <button type="button" class="btn" id="vid-sync-toggle" style="padding:6px 14px;font-size:0.80rem;">Pause Both</button>
+            </div>
+          </div>
+
+          <div class="video-dual-grid">
+            <div class="video-panel">
+              <video id="vid-orig" src="./assets/videos/study_carrels_original.mp4" autoplay muted loop playsinline controls></video>
+              <div class="vp-bar">
+                <span data-i18n="q.vid_left_lbl">Input Multi-View Video Sequence</span>
+                <span class="mono" style="font-size:0.74rem;color:var(--ink-500);" data-i18n="q.vid_left_sub">Source Capture</span>
+              </div>
+            </div>
+            <div class="video-panel ours">
+              <video id="vid-recon" src="./assets/videos/study_carrels_reconstructed.mp4" autoplay muted loop playsinline controls></video>
+              <div class="vp-bar">
+                <span data-i18n="q.vid_right_lbl">WorldHarness Editable 3D Scene Render</span>
+                <span class="mono" style="font-size:0.74rem;" data-i18n="q.vid_right_sub">Intrinsic BSDF · Explicit Mesh Tree</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 4: COUNTERFACTUAL 3D EDITING & ARTICULATED HIERARCHY
+         ==================================================================== -->
+    <section class="section section-alt" id="editing">
+      <div class="container">
+        <div class="sec-header">
+          <div class="sec-kicker" data-i18n="e.kicker">Physical &amp; Counterfactual Manipulation</div>
+          <h2 class="sec-title" data-i18n="e.title">Multi-View Consistent 3D Editing Showcase</h2>
+          <p class="sec-desc" data-i18n-html="e.desc">
+            Starting from frozen <code>WorldHarness-Multi</code> reconstructions, subtree edits support clean object removal (disocclusion without floor/wall holes), 6-DoF rearrangement with co-moving child attachments, intrinsic BSDF material restyling, and wide-baseline novel-view consistency.
+          </p>
+        </div>
+
+        <div class="controls-toolbar">
+          <div class="scene-selector-group" id="edit-scene-pills"></div>
+        </div>
+
+        <div class="qual-workspace">
+          <div class="edit-stepper-grid" id="edit-stepper"></div>
+
+          <div class="edit-stage-display">
+            <div class="ba-slider" id="edit-ba-slider" style="aspect-ratio:16/9;">
+              <img id="edit-img-right" src="./assets/editing/art_studio_remove.jpg" alt="Edited 3D Scene">
+              <div class="ba-left-clip">
+                <img id="edit-img-left" src="./assets/editing/art_studio_orig.jpg" alt="Original Reconstructed Scene">
+              </div>
+              <span class="ba-badge left" id="edit-badge-left">(a) Reconstructed (View 1)</span>
+              <span class="ba-badge right" id="edit-badge-right">(b) Object Removal · do(hide)</span>
+              <div class="ba-divider"></div>
+              <div class="ba-handle" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:-6px;"><polyline points="9 18 15 12 9 6"/></svg>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="edit-filmstrip-4" id="edit-filmstrip"></div>
+              <div class="scene-insight-note" id="edit-stage-note"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBSECTION: 3D HIERARCHY CUTAWAYS, STANDALONE ASSETS & PART AUDITS -->
+        <div id="hierarchy" style="padding-top:44px;">
+          <div class="sec-header" style="margin-bottom:22px;">
+            <div class="sec-kicker" data-i18n="h.kicker">Compositional Scene Trees &amp; Kinematic Parts</div>
+            <h2 class="sec-title" data-i18n="h.title">256-Node Asset Decomposition &amp; Part-Level Articulation</h2>
+            <p class="sec-desc" data-i18n="h.desc">
+              Toggle between assembled bird’s-eye room cutaways and exploded kinematic scene trees across ScanNet++ and DL3DV, and inspect part-level door/drawer separation under shared cameras.
+            </p>
+          </div>
+
+          <div class="hierarchy-two-col" style="margin-top:0;">
+            <!-- Left: Interactive Assemble <-> Explode Cutaway Viewer -->
+            <div class="cutaway-viewer-card">
+              <div class="controls-toolbar" style="margin-bottom:8px;">
+                <strong style="font-family:var(--font-serif);font-size:1.08rem;color:var(--ink-900);" data-i18n="h.cut_title">3D Room Cutaway vs. Exploded Scene Tree</strong>
+                <div class="segmented-toggle">
+                  <button type="button" class="seg-btn" data-cutaway-mode="assembled" data-i18n="h.cut_btn1">Assembled</button>
+                  <button type="button" class="seg-btn active" data-cutaway-mode="exploded" data-i18n="h.cut_btn2">Exploded Tree</button>
+                </div>
+              </div>
+              <div class="pill-strip" id="cutaway-scene-pills" style="margin-bottom:8px;"></div>
+              <div class="cutaway-canvas-box">
+                <img id="cutaway-img-assembled" src="./assets/hierarchy/green_living_assembled.jpg" alt="Assembled 3D cutaway">
+                <img id="cutaway-img-exploded" src="./assets/hierarchy/green_living_exploded.jpg" alt="Exploded 3D scene tree">
+                <div class="cutaway-badge" id="cutaway-badge">ScanNet++ · 256 Nodes · Exploded Acyclic Tree</div>
+              </div>
+            </div>
+
+            <!-- Right: Decomposed Standalone Assets + Multi-Level Subtrees -->
+            <div class="subtrees-card">
+              <strong style="font-family:var(--font-serif);font-size:1.08rem;color:var(--ink-900);display:block;" data-i18n="h.sub_title">Multi-Level Part Subtrees &amp; Standalone Assets</strong>
+              <p style="font-size:0.82rem;color:var(--ink-500);margin-top:2px;" data-i18n="h.sub_desc">Hollow shelved ScanNet++ display cabinet (carcass + 4 glazed doors + drawer + interior bowls) &amp; 13-cushion DL3DV sectional sofa.</p>
+
+              <div class="subtree-duo">
+                <div class="vis-box" style="padding:8px;">
+                  <img src="./assets/hierarchy/subtree_display_cabinet.png" alt="Exploded 15-part Display Cabinet" style="height:175px;">
+                  <div class="vb-cap" data-i18n="h.sub_cap1">15-Part Display Cabinet (SN++)</div>
+                </div>
+                <div class="vis-box" style="padding:8px;">
+                  <img src="./assets/hierarchy/subtree_sectional_sofa.png" alt="Exploded 13-cushion Sectional Sofa" style="height:175px;">
+                  <div class="vb-cap" data-i18n="h.sub_cap2">13-Cushion Sectional Sofa (DL3DV)</div>
+                </div>
+              </div>
+
+              <div class="cab-label" style="margin-top:14px;margin-bottom:6px;" data-i18n="h.quad_lbl">Standalone Decomposed 3D Assets (Green Living · 256 Nodes)</div>
+              <div class="asset-quad">
+                <div class="asset-mini"><img src="./assets/hierarchy/asset_display_cabinet.png" alt="Display Cabinet"><span data-i18n="h.quad1">Cabinet</span></div>
+                <div class="asset-mini"><img src="./assets/hierarchy/asset_sofa.png" alt="Sectional Sofa"><span data-i18n="h.quad2">L-Sofa</span></div>
+                <div class="asset-mini"><img src="./assets/hierarchy/asset_dining_set.png" alt="Dining Set"><span data-i18n="h.quad3">Dining Set</span></div>
+                <div class="asset-mini"><img src="./assets/hierarchy/asset_tea_table.png" alt="Tea Table"><span data-i18n="h.quad4">Tea Table</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shared-Camera Part Separation Audit Card -->
+          <div class="qual-workspace" style="margin-top:22px;">
+            <div class="controls-toolbar" style="margin-bottom:6px;">
+              <div>
+                <h3 style="font-family:var(--font-serif);font-size:1.15rem;color:var(--ink-900);" data-i18n="h.aud_title">Part Separation Audit Under Shared Cameras</h3>
+                <p style="font-size:0.84rem;color:var(--ink-500);" data-i18n="h.aud_desc">Even when exact camera poses are supplied, Direct Synthesis and WH-Single fuse doors and drawers into sealed blocks; WH-Multi recovers operable hollow subtrees.</p>
+              </div>
+              <div class="pill-strip" id="audit-target-pills" style="margin-bottom:0;"></div>
+            </div>
+            <div class="audit-3col" id="audit-3col-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 5: QUANTITATIVE BENCHMARKS & 243-CHECKPOINT ANALYTICS
+         ==================================================================== -->
+    <section class="section" id="quantitative">
+      <div class="container">
+        <div class="sec-header">
+          <div class="sec-kicker" data-i18n="quant.kicker">Empirical Evaluation · 243 Checkpoints</div>
+          <h2 class="sec-title" data-i18n="quant.title">Quantitative Results &amp; Convergence Analytics</h2>
+          <p class="sec-desc" data-i18n-html="quant.desc">
+            Evaluated across 36 unposed ScanNet++ reconstructions (108 checkpoints) and 45 pose-conditioned DL3DV reconstructions (135 checkpoints) spanning three model capability tiers (<code>GPT-6-Astra</code>, <code>GPT-6.1-Sol</code>, and lightweight <code>GPT-6-Luna</code>).
+          </p>
+        </div>
+
+        <!-- Interactive Chart Filter & Legend -->
+        <div class="controls-toolbar">
+          <div class="chart-legend-bar" style="margin-bottom:0;">
+            <span class="cl-entry"><span class="cl-line" style="background:#8C95B2;border-top:2px dashed #8C95B2;"></span><span data-i18n="quant.leg_direct">Direct Synthesis</span></span>
+            <span class="cl-entry"><span class="cl-line" style="background:#525B7A;"></span><span data-i18n="quant.leg_single">WorldHarness-Single</span></span>
+            <span class="cl-entry"><span class="cl-line" style="background:#3D4EC8;height:4px;"></span><span data-i18n="quant.leg_multi">WorldHarness-Multi (Ours)</span></span>
+          </div>
+          <div class="segmented-toggle" aria-label="Filter ScanNet++ Plots by Backbone">
+            <button type="button" class="seg-btn active" data-conv-scope="macro" data-i18n="quant.scope_macro">Macro-Mean</button>
+            <button type="button" class="seg-btn" data-conv-scope="astra">GPT-6-Astra</button>
+            <button type="button" class="seg-btn" data-conv-scope="sol">GPT-6.1-Sol</button>
+          </div>
+        </div>
+
+        <!-- 4 Interactive SVG Charts (Figure 7a-d) -->
+        <div class="charts-grid-4">
+          <div class="chart-card">
+            <div class="cc-head">
+              <h4 data-i18n="quant.c1_h4">(a) Unposed ScanNet++ Laser Convergence</h4>
+              <span>M₀ → M₁ → M₂</span>
+            </div>
+            <div class="svg-chart-host" id="svg-chart-snpp"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="cc-head">
+              <h4 data-i18n="quant.c2_h4">(b) 2D–3D Self-Review Drift (DL3DV · Astra)</h4>
+              <span data-i18n="quant.c2_sp">↑PSNR yet ↑3D Error in Single</span>
+            </div>
+            <div class="svg-chart-host" id="svg-chart-drift"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="cc-head">
+              <h4 data-i18n="quant.c3_h4">(c) Laser-Grounded Editability vs. Strict τ_IoU</h4>
+              <span data-i18n="quant.c3_sp">36 ScanNet++ M₂ Runs</span>
+            </div>
+            <div class="svg-chart-host" id="svg-chart-tau"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="cc-head">
+              <h4 data-i18n="quant.c4_h4">(d) Counterfactual Audit Defect Resolution</h4>
+              <span data-i18n="quant.c4_sp">R₁ → R₂ (27 WH-Multi Runs)</span>
+            </div>
+            <div class="svg-chart-host" id="svg-chart-defects"></div>
+          </div>
+        </div>
+
+        <!-- Tabbed Complete Paper Benchmark Tables -->
+        <div class="table-tabs-card">
+          <div class="controls-toolbar" style="margin-bottom:6px;">
+            <strong style="font-family:var(--font-serif);font-size:1.18rem;color:var(--ink-900);" data-i18n="quant.tbl_title">Complete Paper Benchmark Tables</strong>
+            <div class="pill-strip" style="margin-bottom:0;">
+              <button type="button" class="pill-btn active" data-table-tab="t1" data-i18n="quant.tab_t1">Table 1 · ScanNet++ Unposed</button>
+              <button type="button" class="pill-btn" data-table-tab="t2" data-i18n="quant.tab_t2">Table 2 · DL3DV Cross-Scale</button>
+              <button type="button" class="pill-btn" data-table-tab="t3" data-i18n="quant.tab_t3">Table 3 · 5-Op Editability</button>
+              <button type="button" class="pill-btn" data-table-tab="t4" data-i18n="quant.tab_t4">Table S5 · COLMAP vs. DA3</button>
+            </div>
+          </div>
+
+          <!-- TABLE 1: SCANNET++ MAIN -->
+          <div class="t-panel active" data-table-panel="t1">
+            <div class="table-scroll">
+              <table class="acad-table">
+                <thead>
+                  <tr class="group-hdr">
+                    <th colspan="2" class="left" data-i18n="tbl.cfg">Configuration</th>
+                    <th colspan="2" data-i18n="tbl.cam_sim3">Camera Sim(3)</th>
+                    <th colspan="3" data-i18n="tbl.heldout_views">Held-Out Test Views</th>
+                    <th colspan="5" data-i18n="tbl.laser_geom">Laser-Scan 3D Geometry</th>
+                    <th colspan="2" data-i18n="tbl.laser_edit">Laser Editability</th>
+                  </tr>
+                  <tr>
+                    <th class="left" data-i18n="tbl.backbone">Backbone</th>
+                    <th class="left" data-i18n="tbl.method_orch">Method / Orchestration</th>
+                    <th>RMSE (cm) ↓</th>
+                    <th>Rot (°) ↓</th>
+                    <th>PSNR ↑</th>
+                    <th>SSIM ↑</th>
+                    <th>LPIPS ↓</th>
+                    <th>RayErr (%) ↓</th>
+                    <th>P2S (cm) ↓</th>
+                    <th>FH@5cm ↑</th>
+                    <th>P2S@5cm ↑</th>
+                    <th>Cov (%) ↑</th>
+                    <th>Scan-IoU ↑</th>
+                    <th>LV-ESR ↑</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="left" data-i18n="tbl.none">None</td>
+                    <td class="left" data-i18n="tbl.raw_tsdf">Raw DA3 + TSDF (9.4M tris)‡</td>
+                    <td>5.34</td><td>0.76</td><td>15.24‡</td><td>0.526‡</td><td>0.512</td><td>18.87</td><td>6.88</td><td>59.4</td><td>80.3</td><td>84.7</td><td>0.0</td><td>0.0</td>
+                  </tr>
+                  <tr>
+                    <td class="left" data-i18n="tbl.none">None</td>
+                    <td class="left" data-i18n="tbl.flt_tsdf">Filtered DA3 + TSDF (0.3M tris)‡</td>
+                    <td>5.34</td><td>0.76</td><td>15.07‡</td><td>0.549‡</td><td>0.569</td><td>23.32</td><td>8.45</td><td>56.3</td><td>75.8</td><td>80.3</td><td>0.0</td><td>0.0</td>
+                  </tr>
+                  <tr class="group-sep">
+                    <td class="left">GPT-6-Astra</td>
+                    <td class="left" data-i18n="tbl.unposed_direct">Unposed Direct Synthesis (M₂)</td>
+                    <td>68.11</td><td>13.56</td><td>10.11</td><td>0.437</td><td>0.675</td><td>32.85</td><td>25.30</td><td>6.1</td><td>19.4</td><td>99.5</td><td>23.5</td><td>4.0</td>
+                  </tr>
+                  <tr class="row-single">
+                    <td class="left">GPT-6-Astra</td>
+                    <td class="left" data-i18n="tbl.wh_single_m2">WorldHarness-Single (M₂)</td>
+                    <td class="best">5.34</td><td class="best">0.76</td><td>12.68</td><td>0.493</td><td>0.532</td><td>7.28</td><td>3.03</td><td>44.5</td><td>83.3</td><td>99.6</td><td>66.6</td><td>60.0</td>
+                  </tr>
+                  <tr class="row-single">
+                    <td class="left">GPT-6-Astra</td>
+                    <td class="left" data-i18n="tbl.wh_multi_m0">WorldHarness-Multi (M₀, pre-review)</td>
+                    <td class="best">5.34</td><td class="best">0.76</td><td>13.04</td><td>0.506</td><td>0.511</td><td>7.34</td><td>2.96</td><td>49.5</td><td>85.6</td><td>99.6</td><td>73.8</td><td>51.3</td>
+                  </tr>
+                  <tr class="row-multi">
+                    <td class="left">GPT-6-Astra</td>
+                    <td class="left best" data-i18n="tbl.wh_multi_m2_ours">WorldHarness-Multi (M₂, Ours)</td>
+                    <td class="best">5.34</td><td class="best">0.76</td><td class="best">13.23</td><td class="best">0.517</td><td class="best">0.484</td><td class="best">5.84</td><td class="best">2.57</td><td class="best">55.8</td><td class="best">89.7</td><td class="best">99.7</td><td class="best">77.4</td><td class="best">65.3</td>
+                  </tr>
+                  <tr class="group-sep">
+                    <td class="left">GPT-6.1-Sol</td>
+                    <td class="left" data-i18n="tbl.unposed_direct">Unposed Direct Synthesis (M₂)</td>
+                    <td>78.71</td><td>17.41</td><td>10.36</td><td>0.452</td><td>0.679</td><td>28.58</td><td>21.64</td><td>5.4</td><td>19.7</td><td class="best">100.0</td><td>23.1</td><td>9.3</td>
+                  </tr>
+                  <tr class="row-single">
+                    <td class="left">GPT-6.1-Sol</td>
+                    <td class="left" data-i18n="tbl.wh_single_m2">WorldHarness-Single (M₂)</td>
+                    <td class="best">5.34</td><td class="best">0.76</td><td>12.37</td><td>0.482</td><td>0.552</td><td>8.39</td><td>3.41</td><td>40.2</td><td>80.3</td><td>99.8</td><td>56.9</td><td>50.7</td>
+                  </tr>
+                  <tr class="row-single">
+                    <td class="left">GPT-6.1-Sol</td>
+                    <td class="left" data-i18n="tbl.wh_multi_m0">WorldHarness-Multi (M₀, pre-review)</td>
+                    <td class="best">5.34</td><td class="best">0.76</td><td>12.37</td><td>0.505</td><td>0.527</td><td>7.44</td><td class="best">3.05</td><td>49.4</td><td class="best">86.4</td><td>99.4</td><td class="best">70.3</td><td>54.7</td>
+                  </tr>
+                  <tr class="row-multi">
+                    <td class="left">GPT-6.1-Sol</td>
+                    <td class="left best" data-i18n="tbl.wh_multi_m2_ours">WorldHarness-Multi (M₂, Ours)</td>
+                    <td class="best">5.34</td><td class="best">0.76</td><td class="best">13.39</td><td class="best">0.526</td><td class="best">0.489</td><td class="best">6.96</td><td>3.32</td><td class="best">50.0</td><td>83.1</td><td>99.5</td><td>70.2</td><td class="best">58.7</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note" data-i18n="quant.t1_note">Table 1 (Main Paper): Macro-averaged over six unposed laser-scanned ScanNet++ rooms (36 reconstructions, 108 checkpoints). ‡Indicates non-editable vertex-baked training RGB.</p>
+          </div>
+
+          <!-- TABLE 2: DL3DV CROSS-SCALE -->
+          <div class="t-panel" data-table-panel="t2">
+            <div class="table-scroll">
+              <table class="acad-table">
+                <thead>
+                  <tr class="group-hdr">
+                    <th colspan="2" class="left" data-i18n="tbl.cfg">Configuration</th>
+                    <th data-i18n="tbl.view">View</th>
+                    <th colspan="5" data-i18n="tbl.dl3dv_geom">3D Scene Geometry (%)</th>
+                    <th colspan="3" data-i18n="tbl.hier_edit">Hierarchy &amp; Editability</th>
+                  </tr>
+                  <tr>
+                    <th class="left" data-i18n="tbl.backbone">Backbone</th>
+                    <th class="left" data-i18n="tbl.method_orch">Method / Orchestration</th>
+                    <th>LPIPS ↓</th>
+                    <th>RayErr ↓</th>
+                    <th>P2S ↓</th>
+                    <th>Acc@5% ↑</th>
+                    <th>P2S@2% ↑</th>
+                    <th>Cov ↑</th>
+                    <th>Obj-mIoU ↑</th>
+                    <th>Parts ↑</th>
+                    <th>V-ESR ↑</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="left" data-i18n="tbl.none">None</td>
+                    <td class="left" data-i18n="tbl.dense_tsdf">Dense DA3 + TSDF</td>
+                    <td>0.451</td><td>13.41</td><td>2.03</td><td>72.9</td><td>78.2</td><td>90.9</td><td>0.0</td><td>0.0</td><td>0.0</td>
+                  </tr>
+                  <tr class="group-sep">
+                    <td class="left">GPT-6-Astra</td>
+                    <td class="left" data-i18n="tbl.direct">Direct Synthesis</td>
+                    <td>0.353</td><td>8.78</td><td>1.65</td><td>67.4</td><td>78.7</td><td>98.2</td><td>57.9</td><td>37.4</td><td>66.4</td>
+                  </tr>
+                  <tr class="row-single">
+                    <td class="left">GPT-6-Astra</td>
+                    <td class="left">WorldHarness-Single</td>
+                    <td>0.327</td><td>7.73</td><td>1.37</td><td>72.3</td><td>83.1</td><td>98.5</td><td>54.5</td><td>29.0</td><td>56.0</td>
+                  </tr>
+                  <tr class="row-multi">
+                    <td class="left">GPT-6-Astra</td>
+                    <td class="left best" data-i18n="tbl.wh_multi_ours">WorldHarness-Multi (Ours)</td>
+                    <td class="best">0.316</td><td class="best">4.49</td><td class="best">1.08</td><td class="best">77.7</td><td class="best">87.2</td><td class="best">99.9</td><td class="best">60.0</td><td class="best">49.4</td><td class="best">69.6</td>
+                  </tr>
+                  <tr class="group-sep">
+                    <td class="left">GPT-6.1-Sol</td>
+                    <td class="left" data-i18n="tbl.direct">Direct Synthesis</td>
+                    <td>0.361</td><td>9.23</td><td>1.76</td><td>65.7</td><td>73.8</td><td>98.3</td><td>57.0</td><td>21.0</td><td>61.6</td>
+                  </tr>
+                  <tr class="row-single">
+                    <td class="left">GPT-6.1-Sol</td>
+                    <td class="left">WorldHarness-Single</td>
+                    <td>0.348</td><td>6.30</td><td>1.66</td><td>69.9</td><td>78.5</td><td>99.7</td><td>56.7</td><td>22.4</td><td>50.4</td>
+                  </tr>
+                  <tr class="row-multi">
+                    <td class="left">GPT-6.1-Sol</td>
+                    <td class="left best" data-i18n="tbl.wh_multi_ours">WorldHarness-Multi (Ours)</td>
+                    <td class="best">0.337</td><td class="best">5.52</td><td class="best">1.26</td><td class="best">73.8</td><td class="best">82.3</td><td class="best">99.8</td><td class="best">57.4</td><td class="best">43.8</td><td class="best">63.2</td>
+                  </tr>
+                  <tr class="group-sep">
+                    <td class="left">GPT-6-Luna</td>
+                    <td class="left" data-i18n="tbl.direct">Direct Synthesis</td>
+                    <td>0.705</td><td>43.64</td><td>13.33</td><td>5.3</td><td>19.8</td><td>93.7</td><td>8.3</td><td>6.2</td><td>3.2</td>
+                  </tr>
+                  <tr class="row-single">
+                    <td class="left">GPT-6-Luna</td>
+                    <td class="left">WorldHarness-Single</td>
+                    <td>0.737</td><td>40.46</td><td>10.19</td><td>12.2</td><td>26.8</td><td class="best">98.1</td><td>9.8</td><td>10.2</td><td>5.6</td>
+                  </tr>
+                  <tr class="row-multi">
+                    <td class="left">GPT-6-Luna</td>
+                    <td class="left best" data-i18n="tbl.wh_multi_ours">WorldHarness-Multi (Ours)</td>
+                    <td class="best">0.659</td><td class="best">34.65</td><td class="best">6.48</td><td class="best">16.8</td><td class="best">32.9</td><td>96.7</td><td class="best">25.4</td><td class="best">15.8</td><td class="best">19.2</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note" data-i18n="quant.t2_note">Table 2 (Main Paper): Cross-scale 3D reconstruction across 45 pose-conditioned DL3DV runs evaluated in the native frame against 5,772 triangulated held-out 3D points.</p>
+          </div>
+
+          <!-- TABLE 3: 5-OP EDITING SUCCESS -->
+          <div class="t-panel" data-table-panel="t3">
+            <div class="table-scroll">
+              <table class="acad-table">
+                <thead>
+                  <tr>
+                    <th class="left" data-i18n="tbl.backbone">Backbone</th>
+                    <th class="left" data-i18n="tbl.method">Method</th>
+                    <th data-i18n="tbl.move">Move (%) ↑</th>
+                    <th data-i18n="tbl.rotate">Rotate (%) ↑</th>
+                    <th data-i18n="tbl.scale">Scale (%) ↑</th>
+                    <th data-i18n="tbl.hide">Hide (%) ↑</th>
+                    <th data-i18n="tbl.mat">Material (%) ↑</th>
+                    <th data-i18n="tbl.all_vesr">All V-ESR (%) ↑</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="left" data-i18n="tbl.none">None</td><td class="left" data-i18n="tbl.dense_tsdf_short">Dense TSDF</td>
+                    <td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td>
+                  </tr>
+                  <tr class="group-sep">
+                    <td class="left">GPT-6-Astra</td><td class="left" data-i18n="tbl.direct">Direct Synthesis</td>
+                    <td>52.0</td><td class="best">52.0</td><td class="best">68.0</td><td>72.0</td><td>88.0</td><td>66.4</td>
+                  </tr>
+                  <tr class="row-single">
+                    <td class="left">GPT-6-Astra</td><td class="left">WorldHarness-Single</td>
+                    <td>52.0</td><td>48.0</td><td>48.0</td><td>64.0</td><td>68.0</td><td>56.0</td>
+                  </tr>
+                  <tr class="row-multi">
+                    <td class="left">GPT-6-Astra</td><td class="left best" data-i18n="tbl.wh_multi_ours">WorldHarness-Multi (Ours)</td>
+                    <td class="best">64.0</td><td class="best">52.0</td><td>64.0</td><td class="best">76.0</td><td class="best">92.0</td><td class="best">69.6</td>
+                  </tr>
+                  <tr class="group-sep">
+                    <td class="left">GPT-6.1-Sol</td><td class="left" data-i18n="tbl.direct">Direct Synthesis</td>
+                    <td>56.0</td><td>44.0</td><td class="best">60.0</td><td class="best">68.0</td><td class="best">80.0</td><td>61.6</td>
+                  </tr>
+                  <tr class="row-single">
+                    <td class="left">GPT-6.1-Sol</td><td class="left">WorldHarness-Single</td>
+                    <td>44.0</td><td>40.0</td><td>44.0</td><td>56.0</td><td>68.0</td><td>50.4</td>
+                  </tr>
+                  <tr class="row-multi">
+                    <td class="left">GPT-6.1-Sol</td><td class="left best" data-i18n="tbl.wh_multi_ours">WorldHarness-Multi (Ours)</td>
+                    <td class="best">60.0</td><td class="best">48.0</td><td class="best">60.0</td><td class="best">68.0</td><td class="best">80.0</td><td class="best">63.2</td>
+                  </tr>
+                  <tr class="group-sep">
+                    <td class="left">GPT-6-Luna</td><td class="left" data-i18n="tbl.direct">Direct Synthesis</td>
+                    <td>4.0</td><td>0.0</td><td>4.0</td><td>0.0</td><td>8.0</td><td>3.2</td>
+                  </tr>
+                  <tr class="row-single">
+                    <td class="left">GPT-6-Luna</td><td class="left">WorldHarness-Single</td>
+                    <td>4.0</td><td>4.0</td><td>4.0</td><td>4.0</td><td>12.0</td><td>5.6</td>
+                  </tr>
+                  <tr class="row-multi">
+                    <td class="left">GPT-6-Luna</td><td class="left best" data-i18n="tbl.wh_multi_ours">WorldHarness-Multi (Ours)</td>
+                    <td class="best">16.0</td><td class="best">20.0</td><td class="best">16.0</td><td class="best">16.0</td><td class="best">28.0</td><td class="best">19.2</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note" data-i18n="quant.t3_note">Table 3 (Main Paper): Verified edit success (%) by intervention type at final checkpoint M₂ across 25 preregistered DL3DV targets (requires syntactic tree invariance, 3D mask IoU ≥ 0.35, ≥ 90% disocclusion completion, and zero collision).</p>
+          </div>
+
+          <!-- TABLE 4: COLMAP VS DA3 FRONTEND -->
+          <div class="t-panel" data-table-panel="t4">
+            <div class="table-scroll">
+              <table class="acad-table">
+                <thead>
+                  <tr>
+                    <th class="left" data-i18n="tbl.orch">Orchestration</th>
+                    <th class="left" data-i18n="tbl.frontend">Calibration Frontend</th>
+                    <th>PSNR (dB) ↑</th>
+                    <th>LPIPS ↓</th>
+                    <th>RayErr (%) ↓</th>
+                    <th>P2S (%) ↓</th>
+                    <th>P2S@2% ↑</th>
+                    <th>Ray Coverage (%) ↑</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="left">WorldHarness-Single</td>
+                    <td class="left" data-i18n="tbl.colmap_sfm">COLMAP SfM + Aligned Depth</td>
+                    <td>13.37</td><td class="best">0.441</td><td>17.31</td><td>2.17</td><td class="best">69.9</td><td>92.8</td>
+                  </tr>
+                  <tr class="row-single">
+                    <td class="left">WorldHarness-Single</td>
+                    <td class="left" data-i18n="tbl.da3_joint">Depth Anything V3 (DA3 Joint)</td>
+                    <td class="best">14.45</td><td>0.444</td><td class="best">9.44</td><td class="best">2.02</td><td>65.7</td><td class="best">99.5</td>
+                  </tr>
+                  <tr class="group-sep">
+                    <td class="left">WorldHarness-Multi</td>
+                    <td class="left" data-i18n="tbl.colmap_sfm">COLMAP SfM + Aligned Depth</td>
+                    <td>13.88</td><td>0.428</td><td class="best">7.11</td><td class="best">1.54</td><td>77.1</td><td class="best">99.8</td>
+                  </tr>
+                  <tr class="row-multi">
+                    <td class="left best">WorldHarness-Multi</td>
+                    <td class="left best" data-i18n="tbl.da3_default">Depth Anything V3 (DA3 Default)</td>
+                    <td class="best">14.78</td><td class="best">0.392</td><td>7.69</td><td>1.60</td><td class="best">82.2</td><td>98.3</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note" data-i18n="quant.t4_note">Table S5 (Appendix D): Controlled unposed frontend study on Bedroom Showroom &amp; Home Living (GPT-6.1-Sol). Role-separated WH-Multi stabilizes both COLMAP and DA3 below 7.7% RayErr.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 6: CITATION (BIBTEX)
+         ==================================================================== -->
+    <section class="section section-alt" id="citation">
+      <div class="container">
+        <div class="sec-header" style="margin-bottom:20px;">
+          <div class="sec-kicker" data-i18n="cit.kicker">Citation</div>
+          <h2 class="sec-title" data-i18n="cit.title">BibTeX</h2>
+        </div>
+
+        <div class="bibtex-card">
+          <button type="button" class="copy-bib-btn" id="copy-bibtex-btn">Copy BibTeX</button>
+<pre id="bibtex-code">@article{liu2026worldharness,
+  title   = {WorldHarness: Towards Reconstructing Editable 3D Scenes from Video},
+  author  = {Liu, Yaosheng and Xu, Zhiyuan and Qian, Haomeng and Wei, Tong},
+  journal = {Preprint},
+  year    = {2026}
+}</pre>
+        </div>
+      </div>
+    </section>
+    </div><!-- /.page-content-sheet -->
+  </main>
+
+  <!-- ====================================================================
+       FOOTER & LIGHTBOX MODAL
+       ==================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p data-i18n-html="foot.p1"><strong>WorldHarness: Towards Reconstructing Editable 3D Scenes from Video</strong> · Southeast University · Jacobi.ai · The Hong Kong University of Science and Technology (Guangzhou)</p>
+      <p style="margin-top:6px;font-size:0.79rem;" data-i18n-html="foot.p2">Evaluated on <a href="https://kaldir.vc.in.tum.de/scannetpp/" target="_blank" rel="noopener">ScanNet++</a> and <a href="https://dl3dv-10k.github.io/DL3DV-10K/" target="_blank" rel="noopener">DL3DV-10K</a> indoor video benchmarks.</p>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="figure-lightbox" role="dialog" aria-label="Expanded Figure Viewer">
+    <img id="lightbox-img" src="" alt="Expanded Figure">
+  </div>
+
+  <script type="module" src="./assets/js/main.js?v=20261217v17"></script></script>
+</body>
+</html>
